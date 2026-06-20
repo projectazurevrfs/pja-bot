@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Schedule — Project Azure</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" />
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="nav-brand">
+      <span class="brand-az">PJA</span>
+      <span class="brand-name">Project Azure</span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+      <i class="fas fa-bars"></i>
+    </button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html" class="nav-link">Home</a></li>
+      <li><a href="roster.html" class="nav-link">Roster</a></li>
+      <li><a href="schedule.html" class="nav-link active">Schedule</a></li>
+      <li><a href="player.html" class="nav-link">Player Portal</a></li>
+      <li><a href="admin.html" class="nav-link nav-link-admin">Manager</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="page-header">
+  <div class="container">
+    <h1 class="page-title"><i class="fas fa-calendar-alt"></i> Schedule</h1>
+    <p class="page-sub">Upcoming matches, training sessions, and team events.</p>
+  </div>
+</header>
+
+<main class="main-content container">
+
+  <!-- Filter -->
+  <div class="filter-row-public">
+    <select id="sched-filter" class="filter-select" aria-label="Filter events">
+      <option value="">All Events</option>
+      <option value="Match">Matches</option>
+      <option value="Training">Training</option>
+      <option value="Friendly">Friendlies</option>
+      <option value="Meeting">Meetings</option>
+    </select>
+  </div>
+
+  <!-- Upcoming events -->
+  <div id="upcoming-section">
+    <h2 class="section-label"><i class="fas fa-arrow-right text-blue"></i> Upcoming</h2>
+    <div id="upcoming-list" class="schedule-list">
+      <p class="empty-hint" id="upcoming-empty">No upcoming events scheduled. Check back soon!</p>
+    </div>
+  </div>
+
+  <!-- Past events -->
+  <div id="past-section" style="margin-top:2rem">
+    <h2 class="section-label"><i class="fas fa-history"></i> Past Events</h2>
+    <div id="past-list" class="schedule-list">
+      <p class="empty-hint" id="past-empty">No past events recorded.</p>
+    </div>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <span class="brand-az">PJA</span>
+      <span>Project Azure · VRFS</span>
+    </div>
+    <nav class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="roster.html">Roster</a>
+      <a href="player.html">Portal</a>
+      <a href="admin.html">Manager</a>
+    </nav>
+    <p class="footer-copy">© <span id="year"></span> Project Azure.</p>
+  </div>
+</footer>
+
+<script src="js/data.js"></script>
+<script>
+  document.getElementById('navToggle').addEventListener('click', () => {
+    document.getElementById('navLinks').classList.toggle('open');
+  });
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  PJA.init();
+
+  const TYPE_ICONS = {
+    Match: 'fas fa-futbol',
+    Training: 'fas fa-dumbbell',
+    Friendly: 'fas fa-handshake',
+    Meeting: 'fas fa-comments',
+    Other: 'fas fa-calendar'
+  };
+  const TYPE_COLORS = {
+    Match:'tag-match', Training:'tag-training', Friendly:'tag-friendly',
+    Meeting:'tag-meeting', Other:'tag-other'
+  };
+
+  function esc(s) {
+    return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function formatDate(d) {
+    if (!d) return '—';
+    const dt = new Date(d);
+    if (isNaN(dt)) return esc(d);
+    return dt.toLocaleString('en-GB', { weekday:'short', day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+  }
+
+  function renderSchedule() {
+    const filter = document.getElementById('sched-filter').value;
+    const now = Date.now();
+    let all = PJA.schedule.all();
+    if (filter) all = all.filter(e => e.type === filter);
+
+    const upcoming = all.filter(e => e.date && new Date(e.date).getTime() >= now)
+                        .sort((a,b) => new Date(a.date) - new Date(b.date));
+    const past     = all.filter(e => !e.date || new Date(e.date).getTime() < now)
+                        .sort((a,b) => new Date(b.date) - new Date(a.date));
+
+    renderList('upcoming-list', 'upcoming-empty', upcoming);
+    renderList('past-list', 'past-empty', past, true);
+  }
+
+  function renderList(listId, emptyId, events, isPast) {
+    const list  = document.getElementById(listId);
+    const empty = document.getElementById(emptyId);
+    if (!events.length) {
+      list.innerHTML = '';
+      empty.style.display = '';
+      return;
+    }
+    empty.style.display = 'none';
+    list.innerHTML = events.map(e => {
+      const icon  = TYPE_ICONS[e.type] || 'fas fa-calendar';
+      const color = TYPE_COLORS[e.type] || 'tag-other';
+      const dt    = e.date ? new Date(e.date) : null;
+      const diff  = dt ? Math.ceil((dt - Date.now()) / 86400000) : null;
+      let countdown = '';
+      if (!isPast && diff !== null) {
+        if (diff <= 0)       countdown = `<span class="countdown today">Today!</span>`;
+        else if (diff === 1) countdown = `<span class="countdown soon">Tomorrow</span>`;
+        else                 countdown = `<span class="countdown">${diff} days</span>`;
+      }
+      return `
+        <div class="schedule-item ${isPast ? 'past' : ''}">
+          <div class="sched-icon"><i class="${icon}"></i></div>
+          <div class="sched-body">
+            <div class="sched-title">${esc(e.title || 'Untitled Event')} ${countdown}</div>
+            <div class="sched-meta">
+              <span class="tag ${color}">${esc(e.type||'Event')}</span>
+              <span class="sched-date"><i class="fas fa-clock"></i> ${formatDate(e.date)}</span>
+              ${e.notes ? `<span class="sched-notes">${esc(e.notes)}</span>` : ''}
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  document.getElementById('sched-filter').addEventListener('change', renderSchedule);
+  renderSchedule();
+</script>
+</body>
+</html>

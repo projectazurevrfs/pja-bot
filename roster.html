@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roster — Project Azure</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" />
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="nav-brand">
+      <span class="brand-az">PJA</span>
+      <span class="brand-name">Project Azure</span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+      <i class="fas fa-bars"></i>
+    </button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html" class="nav-link">Home</a></li>
+      <li><a href="roster.html" class="nav-link active">Roster</a></li>
+      <li><a href="schedule.html" class="nav-link">Schedule</a></li>
+      <li><a href="player.html" class="nav-link">Player Portal</a></li>
+      <li><a href="admin.html" class="nav-link nav-link-admin">Manager</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="page-header">
+  <div class="container">
+    <h1 class="page-title"><i class="fas fa-users"></i> Team Roster</h1>
+    <p class="page-sub">Current Project Azure squad. Managed by the team manager.</p>
+  </div>
+</header>
+
+<main class="main-content container">
+
+  <!-- Filter row -->
+  <div class="filter-row-public">
+    <select id="roster-filter-pos" class="filter-select" aria-label="Filter by position">
+      <option value="">All Positions</option>
+      <option>GK</option><option>CB</option><option>LB</option><option>RB</option>
+      <option>CDM</option><option>CM</option><option>CAM</option>
+      <option>LM</option><option>RM</option>
+      <option>LW</option><option>RW</option><option>ST</option>
+    </select>
+    <select id="roster-filter-role" class="filter-select" aria-label="Filter by role">
+      <option value="">All Roles</option>
+      <option>Player</option><option>Captain</option><option>Vice Captain</option>
+      <option>Coach</option><option>Manager</option>
+    </select>
+  </div>
+
+  <!-- Roster grid -->
+  <div id="roster-grid" class="roster-public-grid">
+    <p class="empty-hint" id="roster-empty">No players on the roster yet. Check back soon!</p>
+  </div>
+
+  <!-- CTA -->
+  <div class="roster-cta">
+    <div class="cta-card">
+      <i class="fas fa-clipboard-list"></i>
+      <div>
+        <strong>Want to join?</strong>
+        <p>Submit a tryout application in the Player Portal.</p>
+      </div>
+      <a href="player.html#tryout" class="btn btn-primary">Apply Now</a>
+    </div>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <span class="brand-az">PJA</span>
+      <span>Project Azure · VRFS</span>
+    </div>
+    <nav class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="schedule.html">Schedule</a>
+      <a href="player.html">Portal</a>
+      <a href="admin.html">Manager</a>
+    </nav>
+    <p class="footer-copy">© <span id="year"></span> Project Azure.</p>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('navToggle').addEventListener('click', () => {
+    document.getElementById('navLinks').classList.toggle('open');
+  });
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  // All roster data lives in the API table — shared with the Discord bot
+  let _allPlayers = [];
+
+  async function fetchRoster() {
+    const grid  = document.getElementById('roster-grid');
+    const empty = document.getElementById('roster-empty');
+    grid.innerHTML = '';
+    empty.textContent = 'Loading roster…';
+    empty.style.display = '';
+
+    try {
+      const res  = await fetch('tables/roster?limit=200');
+      const json = res.ok ? await res.json() : { data: [] };
+      _allPlayers = json.data || [];
+    } catch (e) {
+      console.error('[roster] fetch error:', e);
+      empty.textContent = 'Failed to load roster. Please try again later.';
+      return;
+    }
+
+    renderRoster();
+  }
+
+  function renderRoster() {
+    const posFilter  = document.getElementById('roster-filter-pos').value;
+    const roleFilter = document.getElementById('roster-filter-role').value;
+
+    let players = _allPlayers.slice();
+    if (posFilter)  players = players.filter(p => p.position === posFilter);
+    if (roleFilter) players = players.filter(p => p.role     === roleFilter);
+
+    const grid  = document.getElementById('roster-grid');
+    const empty = document.getElementById('roster-empty');
+
+    if (!players.length) {
+      grid.innerHTML = '';
+      empty.textContent = _allPlayers.length
+        ? 'No players match the selected filters.'
+        : 'No players on the roster yet. Check back soon!';
+      empty.style.display = '';
+      return;
+    }
+    empty.style.display = 'none';
+
+    // Sort: Manager → Captain → Vice Captain → Coach → Player
+    const order = { 'Manager':1,'Captain':2,'Vice Captain':3,'Coach':4,'Player':5 };
+    players.sort((a,b) => (order[a.role]||9) - (order[b.role]||9));
+
+    grid.innerHTML = players.map(p => {
+      // Support both website-added fields (discord/vrfs) and bot-added fields (name/ign)
+      const displayName = p.discord || p.name || 'Unknown';
+      const ignName     = p.vrfs    || p.ign  || '';
+      const roleClass   = (p.role||'').toLowerCase().replace(/\s+/g, '-');
+      const initials    = displayName.slice(0,2).toUpperCase();
+      return `
+        <div class="roster-card">
+          <div class="roster-avatar">${initials}</div>
+          <div class="roster-info">
+            <div class="roster-name">${esc(displayName)}</div>
+            ${ignName ? `<div class="roster-vrfs">${esc(ignName)}</div>` : ''}
+            <div class="roster-tags">
+              ${p.position ? `<span class="tag tag-pos">${esc(p.position)}</span>` : ''}
+              ${p.role     ? `<span class="tag tag-role ${roleClass}">${esc(p.role)}</span>` : ''}
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  document.getElementById('roster-filter-pos').addEventListener('change', renderRoster);
+  document.getElementById('roster-filter-role').addEventListener('change', renderRoster);
+  fetchRoster();
+</script>
+</body>
+</html>

@@ -1,1 +1,397 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PJA Manager Dashboard</title><link rel="stylesheet" href="style.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap"></head><body><nav class="nav"><div class="nav-inner"><a class="brand" href="index.html"><span class="mark">PJA</span><span>Manager Dashboard</span></a><div class="links"><a href="index.html">Home</a><a href="match-report.html">Submit Stats</a><a class="active" href="admin.html">Manager</a></div></div></nav><main class="container"><div id="lock" class="card" style="max-width:430px;margin:55px auto"><h2>Manager PIN</h2><p class="muted">Default PIN is <b>pja2025</b>. Change it in Settings.</p><div class="form"><label>PIN<input id="pin" type="password" placeholder="Enter PIN"></label><button class="btn btn-primary btn-full" onclick="PJA.unlock()">Unlock</button></div></div><section id="dash" class="hidden"><div class="topbar"><div><h1>Manager Control Center</h1><p class="muted">Create match links, review submissions, and manage portal settings.</p></div><button class="btn btn-ghost" onclick="PJA.lock()">Lock</button></div><div class="tabs"><button class="tab active" data-tab="create" onclick="PJA.tab('create')">Create Match Links</button><button class="tab" data-tab="review" onclick="PJA.tab('review')">Review Submissions</button><button class="tab" data-tab="reports" onclick="PJA.tab('reports')">Reports</button><button class="tab" data-tab="settings" onclick="PJA.tab('settings')">Settings</button></div><section id="tab-create" class="card" style="margin-top:16px"><h2>Create Match Report Links</h2><p class="muted">Add players like <b>Malik, ST</b> or <b>Malik | ST</b>. Each player gets a unique link.</p><form class="form" onsubmit="PJA.createReport(event)"><div class="row"><label>Opponent<input id="opponent" required placeholder="Example: Project Red"></label><label>Result / Score<input id="score" placeholder="2-1 Win"></label></div><div class="row"><label>Date<input id="date" type="date"></label><label>Report ID<input id="reportId" placeholder="Auto if blank"></label></div><label>Players<textarea id="players" required placeholder="Malik, ST&#10;Deno, GK&#10;Azure, CM"></textarea></label><button class="btn btn-primary">Generate Player Links</button></form><div id="createdLinks" class="list" style="margin-top:14px"></div></section><section id="tab-review" class="card hidden" style="margin-top:16px"><div class="topbar"><h2>Review Submissions</h2><button class="btn btn-ghost" onclick="PJA.renderReviews()">Refresh</button></div><div id="reviewList" class="list"></div></section><section id="tab-reports" class="card hidden" style="margin-top:16px"><div class="topbar"><h2>All Match Reports</h2><button class="btn btn-red" onclick="PJA.resetReports()">Reset Demo Data</button></div><div id="reportList" class="list"></div></section><section id="tab-settings" class="card hidden" style="margin-top:16px"><h2>Settings</h2><div class="form"><label>Website URL<input id="siteUrl" placeholder="https://your-site.com"></label><label>Bot API URL<input id="botUrl" placeholder="https://your-bot-host.com"></label><label>New Manager PIN<input id="newPin" type="password" placeholder="Optional"></label><button class="btn btn-primary" onclick="PJA.saveSettings()">Save Settings</button><p class="notice">For real Discord/bot submissions, host the bot and set Bot API URL. Players' links post to <b>BOT_API_URL/submit-report</b>.</p></div></section></section></main><div class="toast" id="toast"></div><script src="portal.js"></script><script>PJA.initAdmin()</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manager Dashboard — Project Azure</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" />
+</head>
+<body class="admin-body">
+
+<!-- PIN LOCK SCREEN -->
+<div class="lock-screen" id="lockScreen">
+  <div class="lock-card">
+    <div class="lock-brand">
+      <span class="brand-az">PJA</span>
+      <span>Manager Access</span>
+    </div>
+    <i class="fas fa-lock lock-icon"></i>
+    <h2>Enter PIN</h2>
+    <p>This area is for PJA managers only.</p>
+    <form id="pinForm" onsubmit="return false">
+    <input type="password" id="pinInput" class="pin-input" placeholder="••••••" maxlength="20" autocomplete="current-password" />
+    <p class="pin-error" id="pinError"></p>
+    <button type="submit" class="btn btn-primary btn-full" id="pinSubmit">
+      <i class="fas fa-unlock"></i> Unlock Dashboard
+    </button>
+    </form>
+  </div>
+</div>
+
+<!-- ADMIN LAYOUT -->
+<div class="admin-layout" id="adminLayout" style="display:none">
+
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar" id="adminSidebar">
+    <div class="sidebar-brand">
+      <span class="brand-az">PJA</span>
+      <span>Manager</span>
+      <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar"><i class="fas fa-times"></i></button>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="sidebar-link active" data-page="overview"><i class="fas fa-th-large"></i> Overview</button>
+      <button class="sidebar-link" data-page="tryouts"><i class="fas fa-clipboard-list"></i> Tryouts</button>
+      <button class="sidebar-link" data-page="profiles"><i class="fas fa-id-badge"></i> Profiles</button>
+      <button class="sidebar-link" data-page="roster"><i class="fas fa-users"></i> Roster</button>
+      <button class="sidebar-link" data-page="matches"><i class="fas fa-futbol"></i> Matches</button>
+      <button class="sidebar-link" data-page="reports"><i class="fas fa-chart-bar"></i> Self-Reports</button>
+      <button class="sidebar-link" data-page="motm"><i class="fas fa-star"></i> MOTM</button>
+      <button class="sidebar-link" data-page="schedule"><i class="fas fa-calendar-alt"></i> Schedule</button>
+      <button class="sidebar-link" data-page="giveaways"><i class="fas fa-gift"></i> Giveaways</button>
+      <button class="sidebar-link" data-page="requests"><i class="fas fa-comment-dots"></i> Requests</button>
+      <button class="sidebar-link" data-page="bugs"><i class="fas fa-bug"></i> Bug Reports</button>
+      <button class="sidebar-link" data-page="settings"><i class="fas fa-cog"></i> Settings</button>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn btn-ghost btn-sm sidebar-lock" id="lockBtn"><i class="fas fa-lock"></i> Lock</button>
+      <a href="index.html" class="btn btn-ghost btn-sm"><i class="fas fa-home"></i> Home</a>
+    </div>
+  </aside>
+
+  <!-- MAIN PANEL -->
+  <div class="admin-main" id="adminMain">
+
+    <!-- TOP BAR -->
+    <header class="admin-topbar">
+      <button class="topbar-menu-btn" id="sidebarToggle" aria-label="Open sidebar">
+        <i class="fas fa-bars"></i>
+      </button>
+      <h1 class="topbar-title" id="topbarTitle">Overview</h1>
+      <div class="topbar-actions">
+        <span class="topbar-time" id="topbarTime"></span>
+      </div>
+    </header>
+
+    <!-- TOAST -->
+    <div class="admin-toast" id="adminToast" role="alert" aria-live="polite"></div>
+
+    <!-- ── OVERVIEW ── -->
+    <section class="admin-page active" id="page-overview">
+      <div class="admin-stats-grid" id="adminStatsGrid">
+        <div class="admin-stat-card">
+          <i class="fas fa-users"></i>
+          <div><span id="ov-players">0</span><small>Players</small></div>
+        </div>
+        <div class="admin-stat-card">
+          <i class="fas fa-clipboard-list"></i>
+          <div><span id="ov-tryouts">0</span><small>Tryouts</small></div>
+        </div>
+        <div class="admin-stat-card">
+          <i class="fas fa-futbol"></i>
+          <div><span id="ov-matches">0</span><small>Matches</small></div>
+        </div>
+        <div class="admin-stat-card">
+          <i class="fas fa-chart-bar"></i>
+          <div><span id="ov-reports">0</span><small>Self-Reports</small></div>
+        </div>
+        <div class="admin-stat-card">
+          <i class="fas fa-comment-dots"></i>
+          <div><span id="ov-requests">0</span><small>Requests</small></div>
+        </div>
+        <div class="admin-stat-card">
+          <i class="fas fa-bug"></i>
+          <div><span id="ov-bugs">0</span><small>Bug Reports</small></div>
+        </div>
+      </div>
+      <div class="admin-section-row">
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <h3><i class="fas fa-clock"></i> Recent Activity</h3>
+          </div>
+          <div id="recent-activity-list" class="activity-list">
+            <p class="empty-hint">No recent activity.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── TRYOUTS ── -->
+    <section class="admin-page" id="page-tryouts">
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h3><i class="fas fa-clipboard-list"></i> Tryout Applications</h3>
+          <span class="badge" id="tryout-count">0</span>
+        </div>
+        <div id="tryout-list" class="review-list"></div>
+      </div>
+    </section>
+
+    <!-- ── PROFILES ── -->
+    <section class="admin-page" id="page-profiles">
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h3><i class="fas fa-id-badge"></i> Player Profiles (Getting Started)</h3>
+          <span class="badge" id="profile-count">0</span>
+        </div>
+        <div id="profile-list" class="review-list"></div>
+      </div>
+    </section>
+
+    <!-- ── ROSTER ── -->
+    <section class="admin-page" id="page-roster">
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h3><i class="fas fa-users"></i> Roster Management</h3>
+          <button class="btn btn-primary btn-sm" id="addPlayerBtn"><i class="fas fa-plus"></i> Add Player</button>
+        </div>
+        <!-- Add player form -->
+        <div class="inline-form" id="addPlayerForm" style="display:none">
+          <div class="form-row">
+            <div class="form-group"><label>Discord</label><input type="text" id="rp_discord" placeholder="username" /></div>
+            <div class="form-group"><label>VRFS Name</label><input type="text" id="rp_vrfs" placeholder="In-game name" /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Position</label>
+              <select id="rp_pos">
+                <option>GK</option><option>CB</option><option>LB</option><option>RB</option>
+                <option>CDM</option><option>CM</option><option>CAM</option>
+                <option>LM</option><option>RM</option>
+                <option>LW</option><option>RW</option><option>ST</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Role</label>
+              <select id="rp_role">
+                <option>Player</option><option>Captain</option><option>Vice Captain</option>
+                <option>Coach</option><option>Manager</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <button class="btn btn-primary" id="savePlayerBtn"><i class="fas fa-save"></i> Save</button>
+            <button class="btn btn-ghost" id="cancelPlayerBtn">Cancel</button>
+          </div>
+        </div>
+        <div id="roster-list" class="roster-table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- ── MATCHES ── -->
+    <section class="admin-page" id="page-matches">
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h3><i class="fas fa-futbol"></i> Match Reports</h3>
+          <button class="btn btn-primary btn-sm" id="createMatchBtn"><i class="fas fa-plus"></i> Create Match</button>
+        </div>
+        <!-- Create match form -->
+        <div class="inline-form" id="createMatchForm" style="display:none">
+          <div class="form-row">
+            <div class="form-group"><label>Match Title</label><input type="text" id="mc_title" placeholder="PJA vs Team X" /></div>
+            <div class="form-group"><label>Date</label><input type="datetime-local" id="mc_date" /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Opponent</label><input type="text" id="mc_opponent" placeholder="Opponent team" /></div>
+            <div class="form-group"><label>Venue</label><input type="text" id="mc_venue" placeholder="Home / Away / Neutral" /></div>
+          </div>
+          <div class="form-group">
+            <label>Notes</label>
+            <textarea id="mc_notes" rows="2" placeholder="Optional match notes..."></textarea>
+          </div>
+          <div class="form-row">
+            <button class="btn btn-primary" id="saveMatchBtn"><i class="fas fa-save"></i> Create</button>
+            <button class="btn btn-ghost" id="cancelMatchBtn">Cancel</button>
+          </div>
+        </div>
+        <div id="match-list" class="review-list"></div>
+      </div>
+    </section>
+
+    <!-- ── SELF-REPORTS ── -->
+    <section class="admin-page" id="page-reports">
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h3><i class="fas fa-chart-bar"></i> Player Self-Reports</h3>
+          <span class="badge" id="report-count">0</span>
+        </div>
+        <div class="filter-row">
+          <select id="report-filter-match" class="filter-select">
+            <option value="">All Matches</option>
+          </select>
+          <select id="report-filter-status" class="filter-select">
+            <option value="">All Statuses</option>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="denied">Denied</option>
+          </select>
+        </div>
+        <div id="self-report-list" class="review-list"></div>
+      </div>
+    </section>
+
+    <!-- ── MOTM ── -->
+    <section class="admin-page" id="page-motm">
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h3><i class="fas fa-star"></i> MOTM — Man of the Match</h3>
+        </div>
+        <div class="filter-row">
+          <select id="motm-filter-match" class="filter-select">
+            <option value="">Select a match...</option>
+          </select>
+          <button class="btn btn-primary btn-sm" id="motm-ai-btn"><i class="fas fa-robot"></i> AI Recommendation</button>
+        </div>
+        <div id="motm-results" class="motm-results-grid"></div>
+        <div id="motm-ai-result" class="ai-result-card" style="display:none"></div>
+      </div>
+    </section>
+
+    <!-- ── SCHEDULE ── -->
+    <section class="admin-page" id="page-schedule">
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h3><i class="fas fa-calendar-alt"></i> Schedule</h3>
+          <button class="btn btn-primary btn-sm" id="addEventBtn"><i class="fas fa-plus"></i> Add Event</button>
+        </div>
+        <div class="inline-form" id="addEventForm" style="display:none">
+          <div class="form-row">
+            <div class="form-group"><label>Title</label><input type="text" id="ev_title" placeholder="Match vs X / Training" /></div>
+            <div class="form-group"><label>Date &amp; Time</label><input type="datetime-local" id="ev_date" /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Type</label>
+              <select id="ev_type">
+                <option>Match</option><option>Training</option><option>Friendly</option><option>Meeting</option><option>Other</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Notes</label><input type="text" id="ev_notes" placeholder="Optional" /></div>
+          </div>
+          <div class="form-row">
+            <button class="btn btn-primary" id="saveEventBtn"><i class="fas fa-save"></i> Save</button>
+            <button class="btn btn-ghost" id="cancelEventBtn">Cancel</button>
+          </div>
+        </div>
+        <div id="schedule-list" class="review-list"></div>
+      </div>
+    </section>
+
+    <!-- ── GIVEAWAYS ── -->
+    <section class="admin-page" id="page-giveaways">
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h3><i class="fas fa-gift"></i> Giveaways</h3>
+          <button class="btn btn-primary btn-sm" id="addGiveawayBtn"><i class="fas fa-plus"></i> New Giveaway</button>
+        </div>
+        <div class="inline-form" id="addGiveawayForm" style="display:none">
+          <div class="form-row">
+            <div class="form-group"><label>Title</label><input type="text" id="gv_title" placeholder="Giveaway name" /></div>
+            <div class="form-group"><label>Prize</label><input type="text" id="gv_prize" placeholder="What's the prize?" /></div>
+          </div>
+          <div class="form-group"><label>Description</label><textarea id="gv_desc" rows="2" placeholder="Details..."></textarea></div>
+          <div class="form-row">
+            <button class="btn btn-primary" id="saveGiveawayBtn"><i class="fas fa-save"></i> Create</button>
+            <button class="btn btn-ghost" id="cancelGiveawayBtn">Cancel</button>
+          </div>
+        </div>
+        <div id="giveaway-list" class="review-list"></div>
+      </div>
+    </section>
+
+    <!-- ── REQUESTS ── -->
+    <section class="admin-page" id="page-requests">
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h3><i class="fas fa-comment-dots"></i> Player Requests</h3>
+          <span class="badge" id="request-count">0</span>
+        </div>
+        <div id="requests-list" class="review-list"></div>
+      </div>
+    </section>
+
+    <!-- ── BUGS ── -->
+    <section class="admin-page" id="page-bugs">
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h3><i class="fas fa-bug"></i> Bug Reports</h3>
+          <span class="badge" id="bug-count">0</span>
+        </div>
+        <div id="bugs-list" class="review-list"></div>
+      </div>
+    </section>
+
+    <!-- ── SETTINGS ── -->
+    <section class="admin-page" id="page-settings">
+      <div class="settings-grid">
+
+        <!-- PIN Settings -->
+        <div class="admin-card">
+          <div class="admin-card-header"><h3><i class="fas fa-key"></i> PIN Settings</h3></div>
+          <form onsubmit="return false">
+          <div class="form-group">
+            <label>Current PIN</label>
+            <input type="password" id="pin_current" placeholder="Current PIN" autocomplete="current-password" />
+          </div>
+          <div class="form-group">
+            <label>New PIN</label>
+            <input type="password" id="pin_new" placeholder="New PIN" autocomplete="new-password" />
+          </div>
+          <div class="form-group">
+            <label>Confirm PIN</label>
+            <input type="password" id="pin_confirm" placeholder="Confirm new PIN" autocomplete="new-password" />
+          </div>
+          <button class="btn btn-primary" id="changePinBtn"><i class="fas fa-save"></i> Update PIN</button>
+          </form>
+        </div>
+
+        <!-- Discord Webhook Settings -->
+        <div class="admin-card">
+          <div class="admin-card-header"><h3><i class="fab fa-discord"></i> Discord Webhook</h3></div>
+          <p class="form-hint">Paste your Discord webhook URL here. It is stored securely server-side — never in your browser or localStorage. Leave the field blank to keep the existing saved URL.</p>
+          <div class="form-group">
+            <label>Discord Webhook URL</label>
+            <input type="url" id="webhook_url" placeholder="https://discord.com/api/webhooks/..." autocomplete="off" />
+          </div>
+          <div class="toggle-row">
+            <label class="toggle-label" for="webhook_enabled">Enable Notifications</label>
+            <label class="toggle-switch">
+              <input type="checkbox" id="webhook_enabled" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="form-row" style="gap:.5rem;margin-top:1rem">
+            <button class="btn btn-primary" id="saveWebhookBtn"><i class="fas fa-save"></i> Save</button>
+            <button class="btn btn-ghost" id="testWebhookBtn"><i class="fas fa-paper-plane"></i> Test</button>
+          </div>
+        </div>
+
+        <!-- Data Management -->
+        <div class="admin-card">
+          <div class="admin-card-header"><h3><i class="fas fa-database"></i> Data Management</h3></div>
+          <p class="form-hint">Export all portal data as JSON backup, or import a previous backup.</p>
+          <div class="form-row" style="gap:.5rem">
+            <button class="btn btn-primary" id="exportDataBtn"><i class="fas fa-download"></i> Export JSON</button>
+            <label class="btn btn-ghost" style="cursor:pointer">
+              <i class="fas fa-upload"></i> Import JSON
+              <input type="file" id="importDataFile" accept=".json" style="display:none" />
+            </label>
+          </div>
+          <div style="margin-top:1rem">
+            <button class="btn btn-danger btn-sm" id="resetDataBtn"><i class="fas fa-trash"></i> Reset All Data</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </div><!-- /admin-main -->
+</div><!-- /admin-layout -->
+
+<script src="js/data.js"></script>
+<script src="js/webhooks.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

@@ -1,1 +1,247 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Project Azure Control Center</title><link rel="stylesheet" href="style.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap"></head><body><nav class="nav"><div class="nav-inner"><a class="brand" href="index.html"><span class="mark">PJA</span><span>Project Azure</span></a><div class="links"><a class="active" href="index.html">Home</a><a href="match-report.html">Submit Stats</a><a href="admin.html">Manager</a></div></div></nav><header class="hero"><span class="eyebrow">⚽ VRFS TEAM CONTROL CENTER</span><h1>Project <span class="blue">Azure</span></h1><p>A clean player portal for match-report links, MOTM voting, manager review, tryouts, and Discord notifications.</p><div class="actions"><a class="btn btn-primary" href="match-report.html">Submit Match Stats</a><a class="btn btn-ghost" href="admin.html">Manager Dashboard</a></div></header><main class="container"><section class="grid"><div class="card"><div class="stat" id="statPlayers">0</div><h3>Players in Reports</h3><p class="muted">Unique players assigned to active match links.</p></div><div class="card"><div class="stat" id="statReports">0</div><h3>Match Reports</h3><p class="muted">Reports created by managers.</p></div><div class="card"><div class="stat" id="statPending">0</div><h3>Pending Reviews</h3><p class="muted">Stats waiting for manager approval.</p></div></section><section class="grid2" style="margin-top:16px"><div class="card"><h2>How it works</h2><p class="muted">Manager creates a match report, adds players, and copies each personal link. Players open their own link, submit stats and MOTM vote, then managers approve or deny it.</p></div><div class="card"><h2>Bot-ready</h2><p class="muted">The updated bot endpoint accepts website submissions at <b>/submit-report</b>. When your bot is hosted, paste its public URL in Manager Settings.</p></div></section></main><footer class="footer">Project Azure · VRFS · PJA</footer><script src="portal.js"></script><script>PJA.renderHomeStats()</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Azure — Player Portal</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" />
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="navbar" id="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="nav-brand">
+      <span class="brand-az">PJA</span>
+      <span class="brand-name">Project Azure</span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+      <i class="fas fa-bars"></i>
+    </button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html" class="nav-link active">Home</a></li>
+      <li><a href="roster.html" class="nav-link">Roster</a></li>
+      <li><a href="schedule.html" class="nav-link">Schedule</a></li>
+      <li><a href="player.html" class="nav-link">Player Portal</a></li>
+      <li><a href="admin.html" class="nav-link nav-link-admin">Manager</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="hero">
+  <div class="hero-content">
+    <div class="hero-badge">
+      <i class="fas fa-futbol"></i>
+      VRFS Competitive Club
+    </div>
+    <h1 class="hero-title">PROJECT <span class="text-blue">AZURE</span></h1>
+    <p class="hero-sub">Official player portal for PJA squad members. Submit forms, check the roster, and track match data — all in one place.</p>
+    <div class="hero-actions">
+      <a href="player.html" class="btn btn-primary btn-lg">
+        <i class="fas fa-user"></i> Player Portal
+      </a>
+      <a href="roster.html" class="btn btn-ghost btn-lg">
+        <i class="fas fa-users"></i> View Roster
+      </a>
+    </div>
+  </div>
+  <div class="hero-glow"></div>
+</header>
+
+<!-- QUICK STATS -->
+<section class="stats-strip" id="stats-strip">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <span class="stat-num" id="stat-players">—</span>
+        <span class="stat-label">Players</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num" id="stat-matches">—</span>
+        <span class="stat-label">Matches</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num" id="stat-tryouts">—</span>
+        <span class="stat-label">Tryouts</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num" id="stat-next">—</span>
+        <span class="stat-label">Next Match</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PORTAL CARDS -->
+<main class="main-content" id="portal">
+  <div class="container">
+    <h2 class="section-title">Player Portal</h2>
+    <p class="section-sub">Everything you need as a PJA squad member.</p>
+
+    <div class="card-grid">
+
+      <a href="player.html#tryout" class="portal-card">
+        <div class="card-icon"><i class="fas fa-clipboard-list"></i></div>
+        <div class="card-body">
+          <h3>Tryout Application</h3>
+          <p>Want to join Project Azure? Submit your tryout application here.</p>
+        </div>
+        <span class="card-arrow"><i class="fas fa-chevron-right"></i></span>
+      </a>
+
+      <a href="player.html#profile" class="portal-card">
+        <div class="card-icon"><i class="fas fa-id-badge"></i></div>
+        <div class="card-body">
+          <h3>Getting Started</h3>
+          <p>New to the team? Set up your player profile so managers can get to know you.</p>
+        </div>
+        <span class="card-arrow"><i class="fas fa-chevron-right"></i></span>
+      </a>
+
+      <a href="player.html#self-report" class="portal-card">
+        <div class="card-icon"><i class="fas fa-chart-bar"></i></div>
+        <div class="card-body">
+          <h3>Match Self-Report</h3>
+          <p>Submit your own match stats after a game. Your position-specific form.</p>
+        </div>
+        <span class="card-arrow"><i class="fas fa-chevron-right"></i></span>
+      </a>
+
+      <a href="player.html#motm" class="portal-card">
+        <div class="card-icon"><i class="fas fa-star"></i></div>
+        <div class="card-body">
+          <h3>MOTM Vote</h3>
+          <p>Vote for the Man of the Match from your last game. One vote per report.</p>
+        </div>
+        <span class="card-arrow"><i class="fas fa-chevron-right"></i></span>
+      </a>
+
+      <a href="player.html#request" class="portal-card">
+        <div class="card-icon"><i class="fas fa-comment-dots"></i></div>
+        <div class="card-body">
+          <h3>Player Request</h3>
+          <p>Got something to tell the manager? Submit a request or suggestion.</p>
+        </div>
+        <span class="card-arrow"><i class="fas fa-chevron-right"></i></span>
+      </a>
+
+      <a href="player.html#bug" class="portal-card">
+        <div class="card-icon"><i class="fas fa-bug"></i></div>
+        <div class="card-body">
+          <h3>Bug Report</h3>
+          <p>Found a problem with the portal or the bot? Let us know.</p>
+        </div>
+        <span class="card-arrow"><i class="fas fa-chevron-right"></i></span>
+      </a>
+
+      <a href="player.html#giveaway" class="portal-card">
+        <div class="card-icon"><i class="fas fa-gift"></i></div>
+        <div class="card-body">
+          <h3>Giveaway Entry</h3>
+          <p>Active giveaway? Enter here. Check current active giveaways below.</p>
+        </div>
+        <span class="card-arrow"><i class="fas fa-chevron-right"></i></span>
+      </a>
+
+      <a href="schedule.html" class="portal-card">
+        <div class="card-icon"><i class="fas fa-calendar-alt"></i></div>
+        <div class="card-body">
+          <h3>Schedule</h3>
+          <p>Upcoming matches and events for the PJA squad.</p>
+        </div>
+        <span class="card-arrow"><i class="fas fa-chevron-right"></i></span>
+      </a>
+
+    </div>
+  </div>
+</main>
+
+<!-- ACTIVE GIVEAWAYS STRIP -->
+<section class="giveaway-strip" id="giveaway-strip" style="display:none">
+  <div class="container">
+    <h2 class="section-title"><i class="fas fa-gift text-blue"></i> Active Giveaways</h2>
+    <div id="active-giveaways-list" class="giveaway-cards"></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <span class="brand-az">PJA</span>
+      <span>Project Azure · VRFS</span>
+    </div>
+    <nav class="footer-links">
+      <a href="roster.html">Roster</a>
+      <a href="schedule.html">Schedule</a>
+      <a href="player.html">Portal</a>
+      <a href="admin.html">Manager</a>
+    </nav>
+    <p class="footer-copy">© <span id="year"></span> Project Azure. Internal portal.</p>
+  </div>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/webhooks.js"></script>
+<script>
+  // Nav toggle
+  document.getElementById('navToggle').addEventListener('click', () => {
+    document.getElementById('navLinks').classList.toggle('open');
+  });
+
+  // Year
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Load quick stats
+  function loadStats() {
+    PJA.init();
+    const players = PJA.roster.all().length;
+    const matches = PJA.reports.all().length;
+    const tryouts = PJA.tryouts.all().length;
+
+    document.getElementById('stat-players').textContent = players || '0';
+    document.getElementById('stat-matches').textContent = matches || '0';
+    document.getElementById('stat-tryouts').textContent = tryouts || '0';
+
+    // Next match from schedule
+    const now = Date.now();
+    const upcoming = PJA.schedule.all()
+      .filter(e => e.date && new Date(e.date).getTime() > now)
+      .sort((a, b) => new Date(a.date) - new Date(b.date));
+    if (upcoming.length) {
+      const d = new Date(upcoming[0].date);
+      const diff = Math.ceil((d - now) / 86400000);
+      document.getElementById('stat-next').textContent = diff <= 1 ? 'Today' : `${diff}d`;
+    } else {
+      document.getElementById('stat-next').textContent = 'TBD';
+    }
+  }
+
+  // Active giveaways
+  function loadGiveaways() {
+    const active = PJA.giveaways.all().filter(g => g.status === 'active');
+    if (!active.length) return;
+    const strip = document.getElementById('giveaway-strip');
+    const list = document.getElementById('active-giveaways-list');
+    strip.style.display = '';
+    list.innerHTML = active.map(g => `
+      <div class="giveaway-card">
+        <div class="giveaway-icon"><i class="fas fa-gift"></i></div>
+        <div class="giveaway-info">
+          <strong>${g.title || 'Giveaway'}</strong>
+          <span>${g.description || ''}</span>
+        </div>
+        <a href="player.html#giveaway" class="btn btn-sm btn-primary">Enter</a>
+      </div>
+    `).join('');
+  }
+
+  loadStats();
+  loadGiveaways();
+</script>
+</body>
+</html>

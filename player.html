@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Player Portal — Project Azure</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" />
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="navbar" id="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="nav-brand">
+      <span class="brand-az">PJA</span>
+      <span class="brand-name">Project Azure</span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+      <i class="fas fa-bars"></i>
+    </button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html" class="nav-link">Home</a></li>
+      <li><a href="roster.html" class="nav-link">Roster</a></li>
+      <li><a href="schedule.html" class="nav-link">Schedule</a></li>
+      <li><a href="player.html" class="nav-link active">Player Portal</a></li>
+      <li><a href="admin.html" class="nav-link nav-link-admin">Manager</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- PAGE HEADER -->
+<header class="page-header">
+  <div class="container">
+    <h1 class="page-title"><i class="fas fa-user"></i> Player Portal</h1>
+    <p class="page-sub">Submit forms, vote, and stay connected with the team.</p>
+  </div>
+</header>
+
+<!-- FORM TABS -->
+<nav class="form-tabs-nav" id="formTabsNav" aria-label="Portal sections">
+  <div class="container">
+    <div class="form-tabs">
+      <button class="tab-btn active" data-tab="tryout"><i class="fas fa-clipboard-list"></i> Tryout</button>
+      <button class="tab-btn" data-tab="profile"><i class="fas fa-id-badge"></i> Profile</button>
+      <button class="tab-btn" data-tab="self-report"><i class="fas fa-chart-bar"></i> Match Report</button>
+      <button class="tab-btn" data-tab="motm"><i class="fas fa-star"></i> MOTM</button>
+      <button class="tab-btn" data-tab="request"><i class="fas fa-comment-dots"></i> Request</button>
+      <button class="tab-btn" data-tab="bug"><i class="fas fa-bug"></i> Bug</button>
+      <button class="tab-btn" data-tab="giveaway"><i class="fas fa-gift"></i> Giveaway</button>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main-content container" id="main">
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="alert" aria-live="polite"></div>
+
+  <!-- ── TRYOUT ── -->
+  <section class="form-section active" id="tab-tryout">
+    <div class="form-card">
+      <div class="form-card-header">
+        <i class="fas fa-clipboard-list"></i>
+        <h2>Tryout Application</h2>
+      </div>
+      <p class="form-intro">Fill this out to apply for a spot in Project Azure. Be honest — we value effort and attitude over stats.</p>
+      <form id="tryoutForm" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="to_discord">Discord Username <span class="req">*</span></label>
+            <input type="text" id="to_discord" name="discord" placeholder="username#0000 or username" required />
+          </div>
+          <div class="form-group">
+            <label for="to_vrfs">VRFS Username <span class="req">*</span></label>
+            <input type="text" id="to_vrfs" name="vrfs" placeholder="In-game name" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="to_pos">Main Position <span class="req">*</span></label>
+            <select id="to_pos" name="position" required>
+              <option value="">Select position</option>
+              <option>GK — Goalkeeper</option>
+              <option>CB — Centre Back</option>
+              <option>LB — Left Back</option>
+              <option>RB — Right Back</option>
+              <option>CDM — Defensive Mid</option>
+              <option>CM — Central Mid</option>
+              <option>CAM — Attacking Mid</option>
+              <option>LM — Left Mid</option>
+              <option>RM — Right Mid</option>
+              <option>LW — Left Winger</option>
+              <option>RW — Right Winger</option>
+              <option>ST — Striker</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="to_backup">Backup Position</label>
+            <select id="to_backup" name="backupPosition">
+              <option value="">Select position</option>
+              <option>GK — Goalkeeper</option>
+              <option>CB — Centre Back</option>
+              <option>LB — Left Back</option>
+              <option>RB — Right Back</option>
+              <option>CDM — Defensive Mid</option>
+              <option>CM — Central Mid</option>
+              <option>CAM — Attacking Mid</option>
+              <option>LM — Left Mid</option>
+              <option>RM — Right Mid</option>
+              <option>LW — Left Winger</option>
+              <option>RW — Right Winger</option>
+              <option>ST — Striker</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="to_side">Preferred Side <span class="req">*</span></label>
+            <select id="to_side" name="side" required>
+              <option value="">Select side</option>
+              <option>Left</option>
+              <option>Right</option>
+              <option>Center</option>
+              <option>Any</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="to_tz">Time Zone <span class="req">*</span></label>
+            <input type="text" id="to_tz" name="timezone" placeholder="e.g. EST, GMT+1" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="to_avail">Availability</label>
+          <input type="text" id="to_avail" name="availability" placeholder="e.g. Mon-Fri evenings, Weekends" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="to_mic">Mic Status <span class="req">*</span></label>
+            <select id="to_mic" name="mic" required>
+              <option value="">Select</option>
+              <option>Yes</option>
+              <option>No</option>
+              <option>Sometimes</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="to_age">Age (optional)</label>
+            <input type="number" id="to_age" name="age" placeholder="Age" min="10" max="99" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="to_style">Play Style</label>
+          <textarea id="to_style" name="playStyle" rows="2" placeholder="Describe how you play..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="to_strengths">Strengths</label>
+          <textarea id="to_strengths" name="strengths" rows="2" placeholder="What are you good at?"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="to_weaknesses">Weaknesses</label>
+          <textarea id="to_weaknesses" name="weaknesses" rows="2" placeholder="What do you want to improve?"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="to_clip">Clip / Highlight Link (optional)</label>
+          <input type="url" id="to_clip" name="clipLink" placeholder="https://..." />
+        </div>
+        <div class="form-group">
+          <label for="to_notes">Anything else?</label>
+          <textarea id="to_notes" name="notes" rows="2" placeholder="Additional info..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="tryoutSubmit">
+          <i class="fas fa-paper-plane"></i> Submit Application
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ── PROFILE / GETTING STARTED ── -->
+  <section class="form-section" id="tab-profile">
+    <div class="form-card">
+      <div class="form-card-header">
+        <i class="fas fa-id-badge"></i>
+        <h2>Getting Started — Player Profile</h2>
+      </div>
+      <p class="form-intro">New to the team? Fill this out so the manager can get to know you and put you in the right role.</p>
+      <form id="profileForm" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="pf_discord">Discord Username <span class="req">*</span></label>
+            <input type="text" id="pf_discord" name="discord" placeholder="username" required />
+          </div>
+          <div class="form-group">
+            <label for="pf_vrfs">VRFS Username <span class="req">*</span></label>
+            <input type="text" id="pf_vrfs" name="vrfs" placeholder="In-game name" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="pf_pos">Main Position <span class="req">*</span></label>
+            <select id="pf_pos" name="position" required>
+              <option value="">Select</option>
+              <option>GK</option><option>CB</option><option>LB</option><option>RB</option>
+              <option>CDM</option><option>CM</option><option>CAM</option>
+              <option>LM</option><option>RM</option>
+              <option>LW</option><option>RW</option><option>ST</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="pf_backup">Backup Position</label>
+            <select id="pf_backup" name="backupPosition">
+              <option value="">Select</option>
+              <option>GK</option><option>CB</option><option>LB</option><option>RB</option>
+              <option>CDM</option><option>CM</option><option>CAM</option>
+              <option>LM</option><option>RM</option>
+              <option>LW</option><option>RW</option><option>ST</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="pf_side">Preferred Side <span class="req">*</span></label>
+            <select id="pf_side" name="side" required>
+              <option value="">Select</option>
+              <option>Left</option><option>Right</option><option>Center</option><option>Any</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="pf_priority">Team Priority <span class="req">*</span></label>
+            <select id="pf_priority" name="priority" required>
+              <option value="">Select</option>
+              <option>1st Main</option><option>2nd Main</option>
+              <option>3rd Main</option><option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="pf_tz">Time Zone <span class="req">*</span></label>
+            <input type="text" id="pf_tz" name="timezone" placeholder="EST, GMT+1, etc." required />
+          </div>
+          <div class="form-group">
+            <label for="pf_mic">Mic Status <span class="req">*</span></label>
+            <select id="pf_mic" name="mic" required>
+              <option value="">Select</option>
+              <option>Yes</option><option>No</option><option>Sometimes</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="pf_avail">Availability</label>
+          <input type="text" id="pf_avail" name="availability" placeholder="e.g. Weekday evenings, Weekends" />
+        </div>
+        <div class="form-group">
+          <label for="pf_days">Best Days &amp; Times</label>
+          <input type="text" id="pf_days" name="bestTimes" placeholder="e.g. Mon/Wed/Fri 8–11 PM EST" />
+        </div>
+        <div class="form-group">
+          <label for="pf_style">Play Style</label>
+          <textarea id="pf_style" name="playStyle" rows="2" placeholder="How do you play?"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="pf_strengths">Strengths</label>
+          <textarea id="pf_strengths" name="strengths" rows="2" placeholder="What are you good at?"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="pf_weaknesses">Weaknesses</label>
+          <textarea id="pf_weaknesses" name="weaknesses" rows="2" placeholder="What are you working on?"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="pf_clip">Clip / Highlight Link (optional)</label>
+          <input type="url" id="pf_clip" name="clipLink" placeholder="https://..." />
+        </div>
+        <div class="form-group">
+          <label for="pf_notes">Notes</label>
+          <textarea id="pf_notes" name="notes" rows="2" placeholder="Anything else the manager should know..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="profileSubmit">
+          <i class="fas fa-paper-plane"></i> Submit Profile
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ── SELF-REPORT ── -->
+  <section class="form-section" id="tab-self-report">
+    <div class="form-card">
+      <div class="form-card-header">
+        <i class="fas fa-chart-bar"></i>
+        <h2>Match Self-Report</h2>
+      </div>
+      <p class="form-intro">Submit your stats for a match. You need the Report ID from the manager or #match-reports channel.</p>
+
+      <!-- Step 1: Enter Report ID -->
+      <div id="sr-step1">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="sr_reportId">Report ID <span class="req">*</span></label>
+            <input type="text" id="sr_reportId" placeholder="e.g. MATCH-001" style="text-transform:uppercase" />
+          </div>
+          <div class="form-group">
+            <label for="sr_discord">Your Discord Username <span class="req">*</span></label>
+            <input type="text" id="sr_discord" placeholder="username" />
+          </div>
+        </div>
+        <button class="btn btn-primary" id="sr-lookup-btn">
+          <i class="fas fa-search"></i> Load Match Form
+        </button>
+        <p class="form-hint" id="sr-lookup-msg"></p>
+      </div>
+
+      <!-- Step 2: Position-based form (populated by JS) -->
+      <div id="sr-step2" style="display:none">
+        <div class="match-info-bar" id="sr-match-info"></div>
+        <form id="srForm" novalidate></form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── MOTM VOTE ── -->
+  <section class="form-section" id="tab-motm">
+    <div class="form-card">
+      <div class="form-card-header">
+        <i class="fas fa-star"></i>
+        <h2>Man of the Match Vote</h2>
+      </div>
+      <p class="form-intro">Vote for the standout player from your last match. One vote per report, per player.</p>
+      <div id="motm-step1">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="motm_reportId">Report ID <span class="req">*</span></label>
+            <input type="text" id="motm_reportId" placeholder="e.g. MATCH-001" style="text-transform:uppercase" />
+          </div>
+          <div class="form-group">
+            <label for="motm_discord">Your Discord Username <span class="req">*</span></label>
+            <input type="text" id="motm_discord" placeholder="username" />
+          </div>
+        </div>
+        <button class="btn btn-primary" id="motm-lookup-btn">
+          <i class="fas fa-search"></i> Load Vote
+        </button>
+        <p class="form-hint" id="motm-lookup-msg"></p>
+      </div>
+      <div id="motm-step2" style="display:none">
+        <div class="match-info-bar" id="motm-match-info"></div>
+        <p class="form-label-lg">Who was the best player?</p>
+        <div id="motm-player-list" class="motm-player-grid"></div>
+        <p class="form-hint">Tap a player to cast your vote.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PLAYER REQUEST ── -->
+  <section class="form-section" id="tab-request">
+    <div class="form-card">
+      <div class="form-card-header">
+        <i class="fas fa-comment-dots"></i>
+        <h2>Player Request</h2>
+      </div>
+      <p class="form-intro">Got a suggestion, concern, or something you want to raise with the manager? Submit it here.</p>
+      <form id="requestForm" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="rq_discord">Discord Username <span class="req">*</span></label>
+            <input type="text" id="rq_discord" name="discord" placeholder="username" required />
+          </div>
+          <div class="form-group">
+            <label for="rq_type">Type <span class="req">*</span></label>
+            <select id="rq_type" name="type" required>
+              <option value="">Select</option>
+              <option>Suggestion</option>
+              <option>Complaint</option>
+              <option>Role Request</option>
+              <option>Leave of Absence</option>
+              <option>Resignation</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="rq_subject">Subject <span class="req">*</span></label>
+          <input type="text" id="rq_subject" name="subject" placeholder="Brief topic" required />
+        </div>
+        <div class="form-group">
+          <label for="rq_message">Message <span class="req">*</span></label>
+          <textarea id="rq_message" name="message" rows="4" placeholder="Explain in detail..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">
+          <i class="fas fa-paper-plane"></i> Send Request
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ── BUG REPORT ── -->
+  <section class="form-section" id="tab-bug">
+    <div class="form-card">
+      <div class="form-card-header">
+        <i class="fas fa-bug"></i>
+        <h2>Bug Report</h2>
+      </div>
+      <p class="form-intro">Found a problem with the portal or the Discord bot? Tell us what happened and we'll fix it.</p>
+      <form id="bugForm" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="bg_discord">Discord Username <span class="req">*</span></label>
+            <input type="text" id="bg_discord" name="discord" placeholder="username" required />
+          </div>
+          <div class="form-group">
+            <label for="bg_where">Where was the bug? <span class="req">*</span></label>
+            <select id="bg_where" name="location" required>
+              <option value="">Select</option>
+              <option>Player Portal</option>
+              <option>Manager Dashboard</option>
+              <option>Match Report Form</option>
+              <option>Roster Page</option>
+              <option>Schedule Page</option>
+              <option>Discord Bot</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="bg_title">Bug Title <span class="req">*</span></label>
+          <input type="text" id="bg_title" name="title" placeholder="Short description" required />
+        </div>
+        <div class="form-group">
+          <label for="bg_desc">What happened? <span class="req">*</span></label>
+          <textarea id="bg_desc" name="description" rows="4" placeholder="Describe the problem..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="bg_steps">Steps to reproduce (optional)</label>
+          <textarea id="bg_steps" name="steps" rows="2" placeholder="1. Open... 2. Click... 3. Error appears..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="bg_severity">Severity</label>
+          <select id="bg_severity" name="severity">
+            <option value="">Select</option>
+            <option>Low — minor annoyance</option>
+            <option>Medium — feature broken</option>
+            <option>High — can't use it</option>
+            <option>Critical — data loss</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">
+          <i class="fas fa-paper-plane"></i> Submit Bug Report
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ── GIVEAWAY ── -->
+  <section class="form-section" id="tab-giveaway">
+    <div class="form-card">
+      <div class="form-card-header">
+        <i class="fas fa-gift"></i>
+        <h2>Giveaway Entry</h2>
+      </div>
+      <div id="giveaway-no-active" class="empty-state">
+        <i class="fas fa-gift"></i>
+        <p>No active giveaways right now. Check back later!</p>
+      </div>
+      <div id="giveaway-active-list" style="display:none">
+        <div id="giveaway-picker" class="giveaway-selector"></div>
+        <form id="giveawayForm" novalidate style="display:none">
+          <div class="selected-giveaway-banner" id="selected-giveaway-info"></div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="gw_discord">Discord Username <span class="req">*</span></label>
+              <input type="text" id="gw_discord" name="discord" placeholder="username" required />
+            </div>
+            <div class="form-group">
+              <label for="gw_vrfs">VRFS Username <span class="req">*</span></label>
+              <input type="text" id="gw_vrfs" name="vrfs" placeholder="In-game name" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="gw_note">Entry note (optional)</label>
+            <textarea id="gw_note" name="note" rows="2" placeholder="Anything to tell the manager..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">
+            <i class="fas fa-ticket-alt"></i> Enter Giveaway
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <span class="brand-az">PJA</span>
+      <span>Project Azure · VRFS</span>
+    </div>
+    <nav class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="roster.html">Roster</a>
+      <a href="schedule.html">Schedule</a>
+      <a href="admin.html">Manager</a>
+    </nav>
+    <p class="footer-copy">© <span id="year"></span> Project Azure.</p>
+  </div>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/webhooks.js"></script>
+<script src="js/player.js"></script>
+<script>
+  document.getElementById('navToggle').addEventListener('click', () => {
+    document.getElementById('navLinks').classList.toggle('open');
+  });
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>

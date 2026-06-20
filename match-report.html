@@ -1,1 +1,147 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PJA Match Report</title><link rel="stylesheet" href="style.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap"></head><body><nav class="nav"><div class="nav-inner"><a class="brand" href="index.html"><span class="mark">PJA</span><span>Match Report</span></a><div class="links"><a href="index.html">Home</a><a class="active" href="match-report.html">Submit Stats</a><a href="admin.html">Manager</a></div></div></nav><main class="container"><section class="card"><div class="topbar"><div><h1>Submit Match Stats</h1><p class="muted" id="subline">Use your personal player link from your manager.</p></div><span class="tag" id="linkStatus">Checking link</span></div><div id="badLink" class="notice hidden">This page works best from a personal link like <b>match-report.html?report=REPORTID&player=PLAYERID&token=TOKEN</b>. You can still test with manual fields below.</div><form class="form" onsubmit="PJA.submitStats(event)"><div class="row"><label>Report ID<input id="mr_reportId" required></label><label>Player ID<input id="mr_playerId" required></label></div><label>Token<input id="mr_token" required></label><div class="row"><label>Your IGN<input id="mr_ign" required placeholder="Your VRFS name"></label><label>Position<select id="mr_position"><option>GK</option><option>CB</option><option>LB</option><option>RB</option><option>CM</option><option>CDM</option><option>CAM</option><option>LW</option><option>RW</option><option>ST</option><option>Utility</option></select></label></div><div class="row"><label>Goals<input id="mr_goals" type="number" min="0" value="0"></label><label>Assists<input id="mr_assists" type="number" min="0" value="0"></label></div><div class="row"><label>Saves<input id="mr_saves" type="number" min="0" value="0"></label><label>Shots<input id="mr_shots" type="number" min="0" value="0"></label></div><div class="row"><label>Passes<input id="mr_passes" type="number" min="0" value="0"></label><label>Tackles<input id="mr_tackles" type="number" min="0" value="0"></label></div><div class="row"><label>Interceptions<input id="mr_interceptions" type="number" min="0" value="0"></label><label>Blocks<input id="mr_blocks" type="number" min="0" value="0"></label></div><div class="row"><label>Clean Sheet?<select id="mr_cleanSheet"><option>No</option><option>Yes</option></select></label><label>Your Rating 1-10<input id="mr_rating" type="number" min="1" max="10" step="0.1" placeholder="8.5"></label></div><div class="row"><label>MOTM Vote<input id="mr_motmVote" required placeholder="Who deserves MOTM?"></label><label>Proof Link<input id="mr_proofLink" type="url" placeholder="clip/screenshot link"></label></div><label>Notes<textarea id="mr_notes" placeholder="Anything important about the match..."></textarea></label><button class="btn btn-primary btn-full">Submit to Manager</button></form></section><section id="success" class="card hidden" style="margin-top:16px"><h2>✅ Submitted</h2><p class="muted">Your stats and MOTM vote were sent to the manager review queue.</p></section></main><div class="toast" id="toast"></div><script src="portal.js"></script><script>PJA.initMatchForm()</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Match Report — Project Azure</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" />
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="navbar" id="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="nav-brand">
+      <span class="brand-az">PJA</span>
+      <span class="brand-name">Project Azure</span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+      <i class="fas fa-bars"></i>
+    </button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html" class="nav-link">Home</a></li>
+      <li><a href="roster.html" class="nav-link">Roster</a></li>
+      <li><a href="schedule.html" class="nav-link">Schedule</a></li>
+      <li><a href="player.html" class="nav-link">Player Portal</a></li>
+      <li><a href="admin.html" class="nav-link nav-link-admin">Manager</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="page-header">
+  <div class="container">
+    <h1 class="page-title"><i class="fas fa-chart-bar"></i> Match Self-Report</h1>
+    <p class="page-sub">Submit your stats for the match. Position-specific form loaded from your Report ID.</p>
+  </div>
+</header>
+
+<main class="main-content container">
+
+  <div class="toast" id="toast" role="alert" aria-live="polite"></div>
+
+  <!-- LOADING STATE -->
+  <div id="mr-loading" class="info-card" style="display:none">
+    <i class="fas fa-spinner fa-spin"></i> Loading match data...
+  </div>
+
+  <!-- ERROR STATE -->
+  <div id="mr-error" class="error-card" style="display:none">
+    <i class="fas fa-exclamation-circle"></i>
+    <p id="mr-error-msg">Something went wrong.</p>
+    <a href="player.html#self-report" class="btn btn-ghost btn-sm">← Back to Portal</a>
+  </div>
+
+  <!-- LOOKUP FORM (when no URL params) -->
+  <div id="mr-lookup" class="form-card">
+    <div class="form-card-header">
+      <i class="fas fa-search"></i>
+      <h2>Find Your Match</h2>
+    </div>
+    <p class="form-intro">Enter your Report ID and Discord username to load your position-specific stat form.</p>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="lookup_reportId">Report ID <span class="req">*</span></label>
+        <input type="text" id="lookup_reportId" placeholder="e.g. MATCH-001" style="text-transform:uppercase" />
+      </div>
+      <div class="form-group">
+        <label for="lookup_discord">Discord Username <span class="req">*</span></label>
+        <input type="text" id="lookup_discord" placeholder="username" />
+      </div>
+    </div>
+    <button class="btn btn-primary" id="mr-lookup-btn">
+      <i class="fas fa-arrow-right"></i> Load Form
+    </button>
+    <p class="form-hint" id="mr-lookup-msg" style="margin-top:.75rem"></p>
+  </div>
+
+  <!-- STAT FORM (populated by JS) -->
+  <div id="mr-form-wrap" style="display:none">
+    <div class="form-card">
+      <div class="form-card-header">
+        <i class="fas fa-chart-bar"></i>
+        <h2 id="mr-form-title">Match Stats</h2>
+      </div>
+      <div class="match-info-bar" id="mr-match-info"></div>
+      <form id="mrForm" novalidate>
+        <!-- Fields injected by matchreport.js based on position -->
+        <div id="mr-fields"></div>
+
+        <!-- Common fields for all positions -->
+        <hr class="form-divider" />
+        <div class="form-group">
+          <label for="mr_motm">MOTM Vote — Who was the best player? <span class="req">*</span></label>
+          <select id="mr_motm" name="motmVote" required>
+            <option value="">Select a player</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="mr_notes">Match Notes</label>
+          <textarea id="mr_notes" name="notes" rows="3" placeholder="How did the match go? Anything notable..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="mr_proof">Proof Link (screenshot/clip)</label>
+          <input type="url" id="mr_proof" name="proofLink" placeholder="https://..." />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="mr-submit-btn">
+          <i class="fas fa-paper-plane"></i> Submit Stats
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SUCCESS STATE -->
+  <div id="mr-success" style="display:none" class="success-card">
+    <i class="fas fa-check-circle"></i>
+    <h2>Stats Submitted!</h2>
+    <p>Your match stats have been submitted. The manager will review them shortly.</p>
+    <div class="success-actions">
+      <a href="player.html" class="btn btn-primary">Back to Portal</a>
+      <a href="index.html" class="btn btn-ghost">Home</a>
+    </div>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <span class="brand-az">PJA</span>
+      <span>Project Azure · VRFS</span>
+    </div>
+    <p class="footer-copy">© <span id="year"></span> Project Azure.</p>
+  </div>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/webhooks.js"></script>
+<script src="js/matchreport.js"></script>
+<script>
+  document.getElementById('navToggle').addEventListener('click', () => {
+    document.getElementById('navLinks').classList.toggle('open');
+  });
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
